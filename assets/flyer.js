@@ -184,7 +184,6 @@
     const phone = phoneEl.value.trim();
     const digits = phone.replace(/\D/g, '');
     const c = chosen();
-    const bow = c.some((e) => meta[e].bow);
     const many = cfg.group && c.length > 0 && party > 1;
     const others = many ? $('f-others').value.trim() : '';
     nameEl.setAttribute('aria-invalid', name.length < 2 ? 'true' : 'false');
@@ -194,7 +193,6 @@
     if (name.length < 2) bad = 'PONÉ TU NOMBRE Y APELLIDO.';
     else if (digits.length < 8) bad = 'PONÉ TU WHATSAPP, CON CÓDIGO DE ÁREA.';
     else if (many && !others) bad = 'CONTAME QUIÉNES VIENEN CON VOS.';
-    else if (bow && !$('f-bow').checked) bad = 'PARA THE BOW MARCÁ QUE TE QUEDÁS A LA FIESTA, O DESMARCÁ EL 20 EN EL FLYER.';
     if (bad) { err.textContent = bad; return; }
     if (!cfg.endpoint) { err.textContent = 'TODAVÍA NO SE PUEDE CONFIRMAR POR ACÁ. AVISALE A SANTI POR WHATSAPP.'; return; }
 
@@ -203,7 +201,6 @@
       party: many ? party : 1,
       others,
       diet: $('diet-wrap').hidden ? '' : $('f-diet').value.trim(),
-      bowOk: bow && $('f-bow').checked,
       id: deviceId(),
     };
     order.forEach((e) => { payload[e] = sel.has(e) ? 'si' : 'no'; });
@@ -219,7 +216,7 @@
       clearTimeout(t);
       const out = await res.json();
       if (!out || !out.ok) throw new Error((out && out.error) || 'error');
-      save({ name, phone, sel: c, party: payload.party, others, diet: payload.diet, bowOk: payload.bowOk, at: Date.now() });
+      save({ name, phone, sel: c, party: payload.party, others, diet: payload.diet, at: Date.now() });
       showDone(name, c);
     } catch (e) {
       err.textContent = 'NO SE PUDO ENVIAR. REVISÁ TU CONEXIÓN Y PROBÁ DE NUEVO.';
@@ -237,7 +234,6 @@
     $('f-phone').value = prev.phone || '';
     $('f-diet').value = prev.diet || '';
     $('f-others').value = prev.others || '';
-    $('f-bow').checked = !!prev.bowOk;
     party = prev.party || 1;
     if ((prev.sel || []).length) root.classList.add('confirmed');
   }
