@@ -35,7 +35,29 @@
   });
   fit();
 
-  const reveal = () => root.classList.add('ready');
+  // Sello CONFIRMADO: centrado en el espacio libre entre CARRILLO y la lista de días
+  // (si el espacio es chico, como en la invitación con 4 días, se achica para entrar).
+  function placeStamp() {
+    const stamp = document.querySelector('.stamp');
+    const sur = document.querySelector('.surname');
+    const rule = document.querySelector('.rule');
+    if (!stamp || !sur || !rule) return;
+    const top = sur.offsetTop + sur.offsetHeight;
+    const bottom = rule.offsetTop;
+    const w = stamp.offsetWidth;
+    const h = stamp.offsetHeight;
+    const a = 9 * Math.PI / 180;
+    const rotH = w * Math.sin(a) + h * Math.cos(a);
+    const s = Math.max(0.55, Math.min(1, (bottom - top - 24) / rotH));
+    stamp.style.setProperty('--ss', s.toFixed(3));
+    stamp.style.left = (1080 - w) / 2 + 'px';
+    stamp.style.top = (top + (bottom - top - h) / 2) + 'px';
+  }
+
+  const reveal = () => {
+    root.classList.add('ready');
+    if (!mode) placeStamp();
+  };
   if (document.fonts && document.fonts.ready) {
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]).then(reveal);
   } else {
@@ -166,6 +188,7 @@
       $('done-title').textContent = '¡LISTO!';
       $('done-text').textContent = 'Gracias, ' + first + '. ' + (many ? 'Los espero ' : 'Te espero ') +
         list(c.map((e) => meta[e].day)).toLowerCase() + (many ? ' (son ' + party + ').' : '.');
+      placeStamp();
       root.classList.add('confirmed');
     } else {
       $('done-title').textContent = 'UNA PENA';

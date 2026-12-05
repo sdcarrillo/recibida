@@ -77,10 +77,11 @@ button { font: inherit; color: inherit; }
   position: absolute; left: 372px; top: 752px; z-index: 5;
   font-family: 'Anton', sans-serif; font-size: 112px; line-height: 1; letter-spacing: 4px;
   color: var(--accent); border: 10px solid var(--accent); padding: 14px 30px 8px;
-  transform: rotate(-9deg) scale(1.7); opacity: 0; pointer-events: none;
+  transform: rotate(-9deg) scale(calc(var(--ss, 1) * 1.7)); opacity: 0; pointer-events: none;
   mix-blend-mode: multiply; transition: transform .28s cubic-bezier(.3,1.6,.5,1), opacity .2s ease;
 }
-.confirmed .stamp { opacity: .88; transform: rotate(-9deg) scale(1); }
+.confirmed .stamp { opacity: .88; transform: rotate(-9deg) scale(var(--ss, 1)); }
+.confirmed .hint { visibility: hidden; }
 
 /* modo render (imagen estática para mandar): sin pistas de interacción */
 .render .hint, .render .cta-arrow, .render .doodle, .render .voy, .render .stamp { display: none; }
