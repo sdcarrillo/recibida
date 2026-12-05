@@ -1,0 +1,155 @@
+/* Flyer "Me recibo ING. Carrillo": diseño original de la amiga (1080×1920),
+   con la confirmación cableada encima. Valores tomados de Main.dc.html. */
+:root {
+  --paper: #ECE8DF;
+  --ink: #141414;
+  --muted: #3E3E3E;
+  --line: rgba(20, 20, 20, 0.25);
+  --accent: #1F2A44;
+  --cap: #B9D0EA;
+  --error: #5A1F24;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+body { overflow: hidden; font-family: 'Archivo', sans-serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+
+/* ---------- escenario escalado ---------- */
+.stage { position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity .35s ease; }
+.ready .stage { opacity: 1; }
+.world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.paper { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.artboard { position: absolute; width: 1080px; height: 1920px; overflow: hidden; }
+
+.inner { position: relative; height: 100%; padding: 96px 96px 88px; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 26px; letter-spacing: 4px; }
+.hero { margin-top: 64px; display: flex; justify-content: space-between; align-items: flex-end; }
+.hero-text { display: flex; flex-direction: column; }
+.kicker { font-weight: 900; font-size: 64px; letter-spacing: 6px; line-height: 1; }
+.hero h1 { margin: 24px 0 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 300px; line-height: .86; letter-spacing: -2px; }
+.photo { width: 400px; height: 471px; object-fit: contain; transform: rotate(2deg); filter: drop-shadow(3px 6px 6px rgba(0,0,0,.15)); margin-right: -12px; }
+.surname { font-family: 'Anton', sans-serif; font-size: 200px; line-height: .92; letter-spacing: -1px; }
+
+.list-head { margin-top: auto; }
+.hint { font-family: 'Space Mono', monospace; font-size: 24px; letter-spacing: 4px; color: var(--muted); text-align: right; margin-bottom: 18px; }
+.rule { border-top: 4px solid var(--ink); }
+
+.events { display: flex; flex-direction: column; }
+.event {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+  display: flex; align-items: center; gap: 36px; padding: 20px 0;
+  border-bottom: 2px solid var(--line);
+}
+.event:last-child { border-bottom: 0; }
+.event:focus-visible { outline: 4px solid var(--accent); outline-offset: 6px; }
+.day { position: relative; width: 170px; font-family: 'Anton', sans-serif; font-size: 136px; line-height: .9; }
+.num { position: relative; z-index: 1; }
+.info { display: flex; flex-direction: column; gap: 8px; }
+.dow { font-family: 'Space Mono', monospace; font-size: 26px; letter-spacing: 4px; color: var(--muted); }
+.title { font-weight: 900; font-size: 56px; line-height: 1; text-transform: uppercase; }
+.voy { color: var(--accent); font-weight: 700; opacity: 0; transition: opacity .2s ease; }
+.event[aria-pressed="true"] .voy { opacity: 1; }
+
+/* círculo dibujado a mano alrededor del día elegido (mismo trazo que el birrete) */
+.doodle { position: absolute; left: -58px; top: -37px; width: 238px; height: 196px; overflow: visible; pointer-events: none; }
+.doodle .fill { fill: var(--cap); opacity: 0; transform: scale(.85); transform-origin: 50% 50%; transition: opacity .25s ease, transform .3s ease; }
+.doodle .ink { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 760; stroke-dashoffset: 760; transition: stroke-dashoffset .45s cubic-bezier(.4,.1,.3,1); }
+.event[aria-pressed="true"] .doodle .fill { opacity: 1; transform: scale(1); }
+.event[aria-pressed="true"] .doodle .ink { stroke-dashoffset: 0; }
+
+.cta {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  margin: 34px -28px -22px; padding: 22px 28px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-family: 'Space Mono', monospace; transition: background .2s ease, color .2s ease;
+}
+.cta:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+.cta-main { font-weight: 700; font-size: 28px; letter-spacing: 6px; }
+.cta-arrow { display: inline-block; margin-left: 10px; animation: nudge 1.8s ease-in-out infinite; }
+.deadline { font-size: 24px; letter-spacing: 4px; color: var(--muted); }
+.has-sel .cta { background: var(--ink); color: var(--paper); }
+.has-sel .cta .deadline { color: rgba(236,232,223,.7); }
+@keyframes nudge { 0%, 60%, 100% { transform: translateX(0); } 30% { transform: translateX(10px); } }
+
+.stamp {
+  position: absolute; left: 372px; top: 752px; z-index: 5;
+  font-family: 'Anton', sans-serif; font-size: 112px; line-height: 1; letter-spacing: 4px;
+  color: var(--accent); border: 10px solid var(--accent); padding: 14px 30px 8px;
+  transform: rotate(-9deg) scale(1.7); opacity: 0; pointer-events: none;
+  mix-blend-mode: multiply; transition: transform .28s cubic-bezier(.3,1.6,.5,1), opacity .2s ease;
+}
+.confirmed .stamp { opacity: .88; transform: rotate(-9deg) scale(1); }
+
+/* modo render (imagen estática para mandar): sin pistas de interacción */
+.render .hint, .render .cta-arrow, .render .doodle, .render .voy, .render .stamp { display: none; }
+.render .stage { transition: none; }
+/* modo og (vista previa del link en WhatsApp): solo el encabezado, cuadrado */
+.og .artboard { height: 1080px; }
+.og .inner { justify-content: center; padding-top: 70px; padding-bottom: 70px; }
+.og .list-head, .og .events, .og .cta { display: none; }
+
+/* ---------- hoja de confirmación (tamaño real, fuera del flyer) ---------- */
+.backdrop { position: fixed; inset: 0; background: rgba(20,20,20,.38); opacity: 0; transition: opacity .25s ease; z-index: 10; }
+.backdrop.open { opacity: 1; }
+.sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 11;
+  width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transform: translate(-50%, 104%); transition: transform .32s cubic-bezier(.2,.8,.2,1);
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  border-top: 4px solid var(--ink);
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+}
+.sheet.open { transform: translate(-50%, 0); }
+.close { all: unset; cursor: pointer; position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 30px; line-height: 1; }
+.close:focus-visible { outline: 3px solid var(--accent); }
+
+.s-kicker { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; letter-spacing: 3px; }
+.s-title { margin: 8px 40px 4px 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 40px; line-height: 1; text-transform: uppercase; }
+.s-days { list-style: none; margin: 10px 0 0; padding: 0; border-top: 2px solid var(--ink); }
+.s-days li { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.s-days b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 26px; width: 34px; }
+.s-days span { font-weight: 900; font-size: 15px; text-transform: uppercase; }
+.s-text { font-size: 15px; line-height: 1.4; margin: 10px 0 0; }
+
+.field { display: block; margin-top: 18px; }
+.field > span, .label { display: block; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2.5px; color: var(--muted); margin-bottom: 4px; }
+.field input {
+  width: 100%; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent;
+  font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 18px; padding: 8px 0; color: var(--ink); outline: none;
+}
+.field input::placeholder { color: rgba(20,20,20,.35); font-weight: 500; }
+.field input:focus { border-bottom-color: var(--accent); }
+.field input[aria-invalid="true"] { border-bottom-color: var(--error); }
+
+.stepper { display: flex; align-items: center; gap: 0; margin-top: 4px; }
+.stepper button { all: unset; cursor: pointer; width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink); font-family: 'Space Mono', monospace; font-weight: 700; font-size: 22px; }
+.stepper button:disabled { opacity: .3; cursor: default; }
+.stepper output { min-width: 60px; text-align: center; font-family: 'Anton', sans-serif; font-size: 30px; }
+
+.bow { margin-top: 20px; border: 2px solid var(--ink); padding: 14px; }
+.bow p { margin: 6px 0 12px; font-size: 14px; line-height: 1.4; }
+.check { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 800; font-size: 15px; text-transform: uppercase; }
+.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.check .box { flex: none; width: 26px; height: 26px; border: 2px solid var(--ink); display: grid; place-items: center; }
+.check input:checked + .box { background: var(--ink); }
+.check input:checked + .box::after { content: ''; width: 12px; height: 7px; border: solid var(--paper); border-width: 0 0 3px 3px; transform: translate(0, -2px) rotate(-45deg); }
+.check input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.s-note { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted); margin: 18px 0 0; }
+.s-error { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; letter-spacing: 1px; color: var(--error); margin: 10px 0 0; min-height: 0; }
+.s-error:empty { display: none; }
+.submit {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; margin-top: 16px;
+  background: var(--ink); color: var(--paper); padding: 17px 16px;
+  font-family: 'Space Mono', monospace; font-weight: 700; font-size: 15px; letter-spacing: 3px;
+}
+.submit:disabled { opacity: .6; cursor: progress; }
+.submit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.link { all: unset; cursor: pointer; display: block; margin: 12px auto 0; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 2px; text-decoration: underline; text-underline-offset: 3px; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
