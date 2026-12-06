@@ -41,10 +41,13 @@
           <div class="rule"></div>
         </div>
         <div class="events">
-          <button class="event" type="button" data-e="e14" data-day="14" data-title="Huevada en UdeSA" data-bow="0" aria-pressed="false" aria-label="14 de diciembre, Huevada en UdeSA">
-            <span class="day"><svg class="doodle" viewBox="0 0 238 196" aria-hidden="true"><path class="fill" d="M40 104C38 58 84 30 124 30C178 30 216 62 214 102C212 146 168 168 120 168C70 168 42 142 40 104Z"/><path class="ink" d="M52 128C26 92 48 34 116 24C184 14 226 48 222 96C218 148 166 176 110 172C54 168 22 138 30 102C37 72 76 50 136 44"/></svg><span class="num">14</span></span>
-            <span class="info"><span class="dow">LUNES · DIC<span class="voy"> · VOY ✓</span></span><span class="title">Huevada en UdeSA</span></span>
-          </button>
+          <div class="event-row">
+            <button class="event" type="button" data-e="e14" data-day="14" data-title="Huevada en UdeSA" data-bow="0" aria-pressed="false" aria-label="14 de diciembre, Huevada en UdeSA">
+              <span class="day"><svg class="doodle" viewBox="0 0 238 196" aria-hidden="true"><path class="fill" d="M40 104C38 58 84 30 124 30C178 30 216 62 214 102C212 146 168 168 120 168C70 168 42 142 40 104Z"/><path class="ink" d="M52 128C26 92 48 34 116 24C184 14 226 48 222 96C218 148 166 176 110 172C54 168 22 138 30 102C37 72 76 50 136 44"/></svg><span class="num">14</span></span>
+              <span class="info"><span class="dow">LUNES · DIC<span class="voy"> · VOY ✓</span></span><span class="title">Huevada en UdeSA</span></span>
+            </button>
+            <button class="info-btn" type="button" data-info="e14" aria-label="Dónde es: Huevada en UdeSA"><span>i</span></button>
+          </div>
         </div>
         <button class="cta" id="cta" type="button"><span class="cta-main">CONFIRMAR ASISTENCIA<span class="cta-arrow">→</span></span><span class="deadline">HASTA EL MIÉ 9</span></button>
       </div>
@@ -60,33 +63,51 @@
     <div class="s-kicker">CONFIRMAR ASISTENCIA</div>
     <h2 class="s-title" id="s-title">VOY</h2>
     <ul class="s-days" id="s-days"></ul>
-    <p class="s-text" id="s-empty" hidden>No marcaste ningún día. Si venís, cerrá esto y tocá en el flyer los días que venís. Si no podés ir a ninguno, avisame acá.</p>
-    <label class="field"><span>NOMBRE Y APELLIDO</span><input id="f-name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required></label>
-    <label class="field"><span>WHATSAPP</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 2345 6789" enterkeyhint="done" required></label>
+    <p class="s-text" id="s-empty" hidden>No marcaste ningún día. Cerrá esto y tocá en la invitación los días que venís. Y si no podés ir a ninguno, avisame acá abajo.</p>
+    <label class="field"><span>NOMBRE Y APELLIDO</span><input id="f-name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="done" required></label>
     <div class="field" id="party-wrap" hidden>
       <span class="label">¿CUÁNTOS VIENEN, CONTÁNDOTE?</span>
       <div class="stepper"><button type="button" id="p-minus" aria-label="Uno menos">−</button><output id="p-count" aria-live="polite">1</output><button type="button" id="p-plus" aria-label="Uno más">+</button></div>
     </div>
-    <label class="field" id="others-wrap" hidden><span>¿QUIÉNES VIENEN CON VOS?</span><input id="f-others" name="others" autocapitalize="words" placeholder="Ej: Marta y Juan"></label>
+    <label class="field" id="others-wrap" hidden><span>¿QUIÉNES VIENEN CON VOS? (SI VENÍS CON ALGUIEN)</span><input id="f-others" name="others" autocapitalize="words" placeholder="Ej: Marta y Juan"></label>
     <label class="field" id="diet-wrap" hidden><span>¿ALGO QUE NO COMAS? (OPCIONAL)</span><input id="f-diet" name="diet" placeholder="Ej: vegetariano, celíaco"></label>
     <div class="bow" id="bow-wrap" hidden>
       <div class="s-kicker">THE BOW</div>
       <p>Ningún festejo es obligatorio, ¡y The Bow menos! Vení porque tenés ganas, no por compromiso.</p>
       <a class="spotify" href="https://open.spotify.com/artist/6hr0SehcycxwgYfCgVy32M" target="_blank" rel="noopener">JAY DE LYS EN SPOTIFY ↗</a>
     </div>
+    <p class="s-note">PODÉS COMPLETARLO LAS VECES QUE QUIERAS: SI CAMBIAN TUS PLANES, VOLVÉ A ESTE LINK Y MANDÁ OTRA RESPUESTA. VALE LA ÚLTIMA.</p>
     <p class="s-error" id="s-error" role="alert"></p>
     <button class="submit" id="submit" type="submit">CONFIRMAR →</button>
+    <div class="cry" id="cry" aria-hidden="true" hidden>😭</div>
   </form>
   <div id="done" hidden>
     <div class="s-kicker">CONFIRMAR ASISTENCIA</div>
     <h2 class="s-title" id="done-title">¡LISTO!</h2>
     <p class="s-text" id="done-text"></p>
-    <p class="s-note">SI CAMBIA ALGO, VOLVÉ A ESTE LINK Y CONFIRMÁ DE NUEVO.</p>
+    <div class="cry" id="done-cry" aria-hidden="true" hidden>😭</div>
+    <div class="casa" id="done-casa" hidden>
+      <div class="s-kicker">EL 19 ES EN CASA</div>
+      <p class="i-addr" id="done-casa-addr"></p>
+      <a class="spotify" id="done-casa-maps" href="#" target="_blank" rel="noopener">ABRIR EN MAPS ↗</a>
+    </div>
+    <p class="s-note">¿CAMBIARON TUS PLANES? VOLVÉ A ESTE LINK Y MANDÁ OTRA RESPUESTA CUANDO QUIERAS.</p>
     <button class="submit" id="done-close" type="button">CERRAR</button>
   </div>
 </section>
 
-<script>window.INVITE = {"v":"v0","events":["e14"],"group":false,"endpoint":"https://script.google.com/macros/s/AKfycbzaP42QiWvtb7wAq-E54Drx_M0zu5GoktOs-5HXlUwBs23uT3exR3mMOepeQUFHA1vl/exec"};</script>
+<section class="sheet" id="info" role="dialog" aria-modal="true" aria-labelledby="i-title" hidden>
+  <button class="close" id="i-close" type="button" aria-label="Cerrar">×</button>
+  <div class="s-kicker" id="i-when"></div>
+  <h2 class="s-title" id="i-title"></h2>
+  <p class="i-place" id="i-place"></p>
+  <p class="i-addr" id="i-addr"></p>
+  <p class="s-text" id="i-note"></p>
+  <a class="submit" id="i-maps" href="#" target="_blank" rel="noopener">ABRIR EN MAPS ↗</a>
+  <button class="link" id="i-copy" type="button">COPIAR DIRECCIÓN</button>
+</section>
+
+<script>window.INVITE = {"v":"v0","events":["e14"],"group":false,"endpoint":"https://script.google.com/macros/s/AKfycbzaP42QiWvtb7wAq-E54Drx_M0zu5GoktOs-5HXlUwBs23uT3exR3mMOepeQUFHA1vl/exec","places":{"e14":{"when":"LUNES 14 · DIC","place":"Universidad de San Andrés","addr":"Vito Dumas 284, Victoria","maps":"Universidad de San Andrés, Vito Dumas 284, Victoria, Buenos Aires","note":"","private":false}}};</script>
 <script src="./assets/flyer.js"></script>
 </body>
 </html>

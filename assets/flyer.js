@@ -1,4 +1,4 @@
-/* Cableado del flyer: elegir días, confirmar y mandar la respuesta a la planilla. */
+/* Cableado del flyer: elegir días, confirmar, ver dónde es cada festejo y mandar la respuesta a la planilla. */
 (() => {
   'use strict';
   const cfg = window.INVITE || {};
@@ -12,9 +12,9 @@
   const artboard = $('artboard');
 
   // ---------- escala: el flyer de 1080×1920 entra entero en la pantalla ----------
-  let sheetOpen = false;
+  let panelOpen = false;
   function fit() {
-    if (sheetOpen) return;
+    if (panelOpen) return;
     const W = window.innerWidth;
     const H = window.innerHeight;
     const AW = 1080;
@@ -88,14 +88,114 @@
   }));
 
   const chosen = () => order.filter((e) => sel.has(e));
-  function list(days) { // ['14','18'] -> 'EL 14 Y EL 18'
-    const p = days.map((d) => 'EL ' + d);
+  function list(days) { // ['14','18'] -> 'EL 14 Y EL 18' (con espacios que no se cortan)
+    const p = days.map((d) => 'EL ' + d);
     return p.length < 2 ? p.join('') : p.slice(0, -1).join(', ') + ' Y ' + p[p.length - 1];
   }
 
-  // ---------- hoja de confirmación ----------
-  const sheet = $('sheet');
+  // ---------- paneles (confirmar y "dónde es") ----------
   const backdrop = $('backdrop');
+  const sheet = $('sheet');
+  const info = $('info');
+  let current = null;
+  let openedAt = 0;
+
+  function openPanel(panel) {
+    if (current && current !== panel) { // nunca dos paneles a la vez
+      current.classList.remove('open');
+      current.hidden = true;
+    }
+    openedAt = Date.now();
+    current = panel;
+    panelOpen = true;
+    backdrop.hidden = false;
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      backdrop.classList.add('open');
+      panel.classList.add('open');
+    }));
+  }
+  function closePanel() {
+    const panel = current;
+    if (!panel) return;
+    current = null;
+    panel.classList.remove('open');
+    backdrop.classList.remove('open');
+    panelOpen = false;
+    setTimeout(() => {
+      if (current === panel) return; // se volvió a abrir mientras cerraba
+      panel.hidden = true;
+      if (!current) backdrop.hidden = true;
+      fit();
+    }, 320);
+  }
+  // un doble toque no debe cerrar el panel que se acaba de abrir
+  backdrop.addEventListener('click', () => { if (Date.now() - openedAt > 450) closePanel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) closePanel(); });
+
+  // ---------- "dónde es" ----------
+  const places = cfg.places || {};
+  const mapsUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  const loadCasa = () => { try { return localStorage.getItem('recibida:casa') || ''; } catch (e) { return ''; } };
+  const saveCasa = (a) => { try { localStorage.setItem('recibida:casa', a); } catch (e) { /* modo privado */ } };
+  let copyText = '';
+
+  function openInfo(e) {
+    const p = places[e] || {};
+    const m = meta[e] || {};
+    let addr = p.addr || '';
+    let maps = p.maps || '';
+    let note = p.note || '';
+    if (p.private) {
+      const casa = loadCasa();
+      if (casa) { addr = casa; maps = casa; } else note = 'La dirección te aparece acá cuando confirmás el ' + m.day + '.';
+    }
+    $('i-when').textContent = p.when || '';
+    $('i-title').textContent = m.title || '';
+    const place = p.private ? '' : (p.place || '');
+    $('i-place').textContent = place.toUpperCase() === String(m.title || '').toUpperCase() ? '' : place;
+    $('i-place').hidden = !$('i-place').textContent;
+    $('i-addr').textContent = addr;
+    $('i-addr').hidden = !addr;
+    $('i-note').textContent = note;
+    $('i-note').hidden = !note;
+    const a = $('i-maps');
+    a.hidden = !maps;
+    if (maps) a.href = mapsUrl(maps);
+    const c = $('i-copy');
+    c.hidden = !addr;
+    c.textContent = 'COPIAR DIRECCIÓN';
+    copyText = addr;
+    openPanel(info);
+  }
+  document.querySelectorAll('.info-btn').forEach((b) => b.addEventListener('click', () => openInfo(b.dataset.info)));
+  $('i-close').addEventListener('click', closePanel);
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const t = document.createElement('textarea');
+      t.value = text;
+      t.setAttribute('readonly', '');
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.append(t);
+      t.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      t.remove();
+      return ok;
+    }
+  }
+  $('i-copy').addEventListener('click', async () => {
+    const ok = await copy(copyText);
+    $('i-copy').textContent = ok ? '¡COPIADA!' : copyText;
+  });
+
+  // ---------- confirmar ----------
   const form = $('form');
   const done = $('done');
   const err = $('s-error');
@@ -106,7 +206,8 @@
     $('p-count').textContent = String(party);
     $('p-minus').disabled = party <= 1;
     $('p-plus').disabled = party >= 10;
-    $('others-wrap').hidden = !cfg.group || party < 2 || chosen().length === 0;
+    // siempre visible en la familiar (así el "+" no se corre de lugar al aparecer)
+    $('others-wrap').hidden = !cfg.group || chosen().length === 0;
   }
   $('p-minus').addEventListener('click', () => setParty(party - 1));
   $('p-plus').addEventListener('click', () => setParty(party + 1));
@@ -136,33 +237,16 @@
     $('diet-wrap').hidden = !c.some((e) => e === 'e18' || e === 'e19');
     $('bow-wrap').hidden = !c.some((e) => meta[e].bow);
     $('submit').textContent = none ? 'AVISAR QUE NO VOY' : 'CONFIRMAR →';
+    $('cry').hidden = !none;
   }
 
-  function openSheet() {
-    renderSheet();
-    sheetOpen = true;
-    backdrop.hidden = false;
-    sheet.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      backdrop.classList.add('open');
-      sheet.classList.add('open');
-    }));
-  }
-  function closeSheet() {
-    sheet.classList.remove('open');
-    backdrop.classList.remove('open');
-    sheetOpen = false;
-    setTimeout(() => {
-      sheet.hidden = true;
-      backdrop.hidden = true;
-      fit();
-    }, 320);
-  }
-  $('cta').addEventListener('click', openSheet);
-  $('close').addEventListener('click', closeSheet);
-  $('done-close').addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', closeSheet);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+  $('cta').addEventListener('click', () => { renderSheet(); openPanel(sheet); });
+  // "Listo"/Enter en el teclado solo lo cierra: se envía únicamente con el botón
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
+  });
+  $('close').addEventListener('click', closePanel);
+  $('done-close').addEventListener('click', closePanel);
 
   // ---------- guardar en el teléfono del invitado ----------
   const KEY_STATE = 'recibida:' + cfg.v;
@@ -179,11 +263,12 @@
     } catch (e) { return ''; }
   }
 
-  function showDone(name, c) {
+  function showDone(name, c, casa) {
     const first = name.split(' ')[0];
     form.hidden = true;
     done.hidden = false;
-    if (c.length) {
+    const declined = c.length === 0;
+    if (!declined) {
       const many = cfg.group && party > 1;
       $('done-title').textContent = '¡LISTO!';
       $('done-text').textContent = 'Gracias, ' + first + '. ' + (many ? 'Los espero ' : 'Te espero ') +
@@ -195,6 +280,13 @@
       $('done-text').textContent = 'Gracias por avisar, ' + first + '.';
       root.classList.remove('confirmed');
     }
+    $('done-cry').hidden = !declined;
+    const showCasa = !!casa && c.includes('e19');
+    $('done-casa').hidden = !showCasa;
+    if (showCasa) {
+      $('done-casa-addr').textContent = casa;
+      $('done-casa-maps').href = mapsUrl(casa);
+    }
     sheet.scrollTop = 0;
   }
 
@@ -202,25 +294,16 @@
     ev.preventDefault();
     err.textContent = '';
     const nameEl = $('f-name');
-    const phoneEl = $('f-phone');
     const name = nameEl.value.trim().replace(/\s+/g, ' ');
-    const phone = phoneEl.value.trim();
-    const digits = phone.replace(/\D/g, '');
     const c = chosen();
     const many = cfg.group && c.length > 0 && party > 1;
-    const others = many ? $('f-others').value.trim() : '';
-    nameEl.setAttribute('aria-invalid', name.length < 2 ? 'true' : 'false');
-    phoneEl.setAttribute('aria-invalid', digits.length < 8 ? 'true' : 'false');
-
-    let bad = '';
-    if (name.length < 2) bad = 'PONÉ TU NOMBRE Y APELLIDO.';
-    else if (digits.length < 8) bad = 'PONÉ TU WHATSAPP, CON CÓDIGO DE ÁREA.';
-    else if (many && !others) bad = 'CONTAME QUIÉNES VIENEN CON VOS.';
-    if (bad) { err.textContent = bad; return; }
+    const others = cfg.group && c.length > 0 ? $('f-others').value.trim() : '';
+    nameEl.setAttribute('aria-invalid', name ? 'false' : 'true');
+    if (!name) { err.textContent = 'PONÉ TU NOMBRE Y APELLIDO.'; return; }
     if (!cfg.endpoint) { err.textContent = 'TODAVÍA NO SE PUEDE CONFIRMAR POR ACÁ. AVISALE A SANTI POR WHATSAPP.'; return; }
 
     const payload = {
-      v: cfg.v, name, phone,
+      v: cfg.v, name,
       party: many ? party : 1,
       others,
       diet: $('diet-wrap').hidden ? '' : $('f-diet').value.trim(),
@@ -234,15 +317,17 @@
     btn.textContent = 'ENVIANDO…';
     try {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 20000);
+      const t = setTimeout(() => ctl.abort(), 30000);
       const res = await fetch(cfg.endpoint, { method: 'POST', body: JSON.stringify(payload), signal: ctl.signal });
       clearTimeout(t);
       const out = await res.json();
       if (!out || !out.ok) throw new Error((out && out.error) || 'error');
-      save({ name, phone, sel: c, party: payload.party, others, diet: payload.diet, at: Date.now() });
-      showDone(name, c);
+      const casa = typeof out.casa === 'string' ? out.casa.trim() : '';
+      if (casa && c.includes('e19')) saveCasa(casa);
+      save({ name, sel: c, party: payload.party, others, diet: payload.diet, at: Date.now() });
+      showDone(name, c, casa || (c.includes('e19') ? loadCasa() : ''));
     } catch (e) {
-      err.textContent = 'NO SE PUDO ENVIAR. REVISÁ TU CONEXIÓN Y PROBÁ DE NUEVO.';
+      err.textContent = 'NO SE PUDO ENVIAR. PROBÁ DE NUEVO EN UN RATO; SI SIGUE FALLANDO, AVISALE A SANTI POR WHATSAPP.';
     } finally {
       btn.disabled = false;
       btn.textContent = label;
@@ -254,7 +339,6 @@
   if (prev) {
     (prev.sel || []).forEach((e) => { if (order.includes(e)) setSel(e, true); });
     $('f-name').value = prev.name || '';
-    $('f-phone').value = prev.phone || '';
     $('f-diet').value = prev.diet || '';
     $('f-others').value = prev.others || '';
     party = prev.party || 1;

@@ -21,7 +21,7 @@ button { font: inherit; color: inherit; }
 .ready .stage { opacity: 1; }
 .world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 .paper { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.artboard { position: absolute; width: 1080px; height: 1920px; overflow: hidden; }
+.artboard { position: absolute; width: 1080px; height: 1920px; overflow: hidden; overflow: clip; }
 
 .inner { position: relative; height: 100%; padding: 96px 96px 88px; display: flex; flex-direction: column; }
 .top { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 26px; letter-spacing: 4px; }
@@ -37,13 +37,26 @@ button { font: inherit; color: inherit; }
 .rule { border-top: 4px solid var(--ink); }
 
 .events { display: flex; flex-direction: column; }
+.event-row { position: relative; border-bottom: 2px solid var(--line); }
+.event-row:last-child { border-bottom: 0; }
 .event {
-  all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; width: 100%;
   display: flex; align-items: center; gap: 36px; padding: 20px 0;
-  border-bottom: 2px solid var(--line);
 }
-.event:last-child { border-bottom: 0; }
 .event:focus-visible { outline: 4px solid var(--accent); outline-offset: 6px; }
+.badge { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 700; padding: 2px 12px; margin-right: 14px; letter-spacing: 4px; }
+
+/* botón (i): dónde es cada festejo */
+.info-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 2;
+  right: -64px; top: 50%; transform: translateY(-50%); width: 104px; height: 128px;
+  display: grid; place-items: center;
+}
+.info-btn span {
+  width: 62px; height: 62px; border: 3px solid var(--ink); border-radius: 50%; display: grid; place-items: center;
+  font-family: 'Space Mono', monospace; font-weight: 700; font-size: 34px; line-height: 1;
+}
+.info-btn:focus-visible span { outline: 4px solid var(--accent); outline-offset: 4px; }
 .day { position: relative; width: 170px; font-family: 'Anton', sans-serif; font-size: 136px; line-height: .9; }
 .num { position: relative; z-index: 1; }
 .info { display: flex; flex-direction: column; gap: 8px; }
@@ -84,8 +97,13 @@ button { font: inherit; color: inherit; }
 .confirmed .hint { visibility: hidden; }
 
 /* modo render (imagen estática para mandar): sin pistas de interacción */
-.render .hint, .render .cta-arrow, .render .doodle, .render .voy, .render .stamp { display: none; }
+.render .hint, .render .cta-arrow, .render .doodle, .render .voy, .render .stamp, .render .info-btn { display: none; }
 .render .stage { transition: none; }
+/* en el celular, las indicaciones y la barra de confirmar un poco más grandes que en la imagen */
+html:not(.render) .hint { font-size: 30px; }
+html:not(.render) .cta { padding: 30px 28px; margin: 30px -28px -30px; }
+html:not(.render) .cta-main { font-size: 34px; letter-spacing: 4px; }
+html:not(.render) .deadline { font-size: 26px; letter-spacing: 3px; }
 /* modo og (vista previa del link en WhatsApp): solo el encabezado, cuadrado */
 .og .artboard { height: 1080px; }
 .og .inner { justify-content: center; padding-top: 70px; padding-bottom: 70px; }
@@ -107,7 +125,7 @@ button { font: inherit; color: inherit; }
 .close { all: unset; cursor: pointer; position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 30px; line-height: 1; }
 .close:focus-visible { outline: 3px solid var(--accent); }
 
-.s-kicker { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; letter-spacing: 3px; }
+.s-kicker { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 13px; letter-spacing: 3px; }
 .s-title { margin: 8px 40px 4px 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 40px; line-height: 1; text-transform: uppercase; }
 .s-days { list-style: none; margin: 10px 0 0; padding: 0; border-top: 2px solid var(--ink); }
 .s-days li { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -116,18 +134,19 @@ button { font: inherit; color: inherit; }
 .s-text { font-size: 15px; line-height: 1.4; margin: 10px 0 0; }
 
 .field { display: block; margin-top: 18px; }
-.field > span, .label { display: block; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2.5px; color: var(--muted); margin-bottom: 4px; }
+.field > span, .label { display: block; font-family: 'Space Mono', monospace; font-size: 12.5px; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
 .field input {
   width: 100%; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent;
   font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 18px; padding: 8px 0; color: var(--ink); outline: none;
 }
 .field input::placeholder { color: rgba(20,20,20,.35); font-weight: 500; }
-.field input:focus { border-bottom-color: var(--accent); }
+.field input:focus { border-bottom-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
 .field input[aria-invalid="true"] { border-bottom-color: var(--error); }
 
 .stepper { display: flex; align-items: center; gap: 0; margin-top: 4px; }
 .stepper button { all: unset; cursor: pointer; width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink); font-family: 'Space Mono', monospace; font-weight: 700; font-size: 22px; }
 .stepper button:disabled { opacity: .3; cursor: default; }
+.stepper button:focus-visible, .link:focus-visible, .spotify:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .stepper output { min-width: 60px; text-align: center; font-family: 'Anton', sans-serif; font-size: 30px; }
 
 .bow { margin-top: 20px; border: 2px solid var(--ink); padding: 14px; }
@@ -138,7 +157,7 @@ button { font: inherit; color: inherit; }
 }
 .spotify:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-.s-note { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted); margin: 18px 0 0; }
+.s-note { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1.5px; line-height: 1.5; color: var(--muted); margin: 18px 0 0; }
 .s-error { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; letter-spacing: 1px; color: var(--error); margin: 10px 0 0; min-height: 0; }
 .s-error:empty { display: none; }
 .submit {
@@ -148,6 +167,12 @@ button { font: inherit; color: inherit; }
 }
 .submit:disabled { opacity: .6; cursor: progress; }
 .submit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+a.submit { text-decoration: none; }
+.cry { font-size: 56px; line-height: 1; text-align: center; margin-top: 14px; }
+.i-place { margin: 14px 0 0; font-weight: 900; font-size: 18px; text-transform: uppercase; }
+.i-addr { margin: 4px 0 0; font-weight: 600; font-size: 17px; line-height: 1.35; }
+.casa { margin-top: 16px; border: 2px solid var(--ink); padding: 14px; }
+.casa .i-addr { margin: 6px 0 10px; }
 .link { all: unset; cursor: pointer; display: block; margin: 12px auto 0; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 2px; text-decoration: underline; text-underline-offset: 3px; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
